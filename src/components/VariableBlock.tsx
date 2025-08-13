@@ -79,20 +79,18 @@ const VariableBlock: React.FC<VariableBlockProps> = ({ attributes, children, ele
       onClick={handleClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className={`inline-flex items-center rounded-md mx-1 select-none cursor-pointer transition-all duration-200 ${
-        isAdjacent 
-          ? 'bg-blue-500 text-white border-2 border-blue-600 shadow-md gap-1 px-2 py-1' 
-          : 'bg-blue-100 text-blue-800 border border-blue-300 hover:bg-blue-200'
-      } ${(isAdjacent || isHovered) ? 'gap-1 px-2 py-1' : 'px-2 py-1'}`}
+      className={`variable-block ${
+        isAdjacent ? 'variable-block--adjacent' : 'variable-block--normal'
+      }`}
     >
-      <span className="text-sm font-medium">{element.variable}</span>
+      <span className="variable-block-text">{element.variable}</span>
       {(isAdjacent || isHovered) && (
         <button
           onClick={handleDelete}
-          className={`rounded-full w-4 h-4 flex items-center justify-center text-xs leading-none transition-colors ${
+          className={`variable-block-delete ${
             isAdjacent
-              ? 'hover:bg-blue-600 bg-blue-400'
-              : 'hover:bg-blue-200'
+              ? 'variable-block-delete--adjacent'
+              : 'variable-block-delete--normal'
           }`}
           title="削除"
         >

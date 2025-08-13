@@ -97,7 +97,7 @@ const TemplateEditor: React.FC = () => {
       type: 'variable',
       variable: variable.label,
       children: [{ text: '' }]
-    };
+    } satisfies VariableElement;
 
     const { selection } = editor;
     
@@ -163,28 +163,30 @@ const TemplateEditor: React.FC = () => {
   }, [value]);
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl font-bold text-gray-900 mb-8">スカウト文テンプレートエディタ</h1>
+    <div className="template-editor">
+      <div className="template-editor-container">
+        <h1 className="template-editor-title">スカウト文テンプレートエディタ</h1>
         
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
-          <h2 className="text-lg font-semibold text-gray-700 mb-4">変数を挿入</h2>
-          <div className="flex flex-wrap gap-2">
-            {AVAILABLE_VARIABLES.map(variable => (
-              <VariableButton
-                key={variable.key}
-                variable={variable}
-                onClick={insertVariable}
-              />
-            ))}
+        <div className="card">
+          <div className="card-content">
+            <h2 className="card-title">変数を挿入</h2>
+            <div className="variables-grid">
+              {AVAILABLE_VARIABLES.map(variable => (
+                <VariableButton
+                  key={variable.key}
+                  variable={variable}
+                  onClick={insertVariable}
+                />
+              ))}
+            </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 mb-6">
-          <div className="border-b border-gray-200 px-6 py-4">
-            <h2 className="text-lg font-semibold text-gray-700">テンプレートエディタ</h2>
+        <div className="card">
+          <div className="card-header">
+            <h2 className="card-title mb-0">テンプレートエディタ</h2>
           </div>
-          <div className="p-6">
+          <div className="editor-container">
             <Slate 
               editor={editor} 
               initialValue={value}
@@ -195,44 +197,40 @@ const TemplateEditor: React.FC = () => {
                 renderLeaf={renderLeaf}
                 onKeyDown={handleKeyDown}
                 placeholder="テンプレートを入力してください..."
-                className="min-h-[300px] p-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                style={{
-                  fontSize: '16px',
-                  lineHeight: '1.8',
-                }}
+                className="slate-editor"
               />
             </Slate>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 mb-6">
-          <div className="border-b border-gray-200 px-6 py-4">
-            <h2 className="text-lg font-semibold text-gray-700">出力結果</h2>
+        <div className="card">
+          <div className="card-header">
+            <h2 className="card-title mb-0">出力結果</h2>
           </div>
-          <div className="p-6">
-            <pre className="bg-gray-50 p-4 rounded-md border border-gray-200 text-sm text-gray-700 whitespace-pre-wrap font-mono">
+          <div className="card-content">
+            <pre className="output-preview">
               {outputText}
             </pre>
           </div>
         </div>
 
-        <div className="bg-blue-50 rounded-lg p-6 border border-blue-200">
-          <h3 className="text-lg font-semibold text-blue-900 mb-3">使い方</h3>
-          <ul className="space-y-2 text-blue-800">
-            <li className="flex items-start">
-              <span className="mr-2">•</span>
+        <div className="help-card">
+          <h3 className="help-title">使い方</h3>
+          <ul className="help-list">
+            <li className="help-item">
+              <span className="help-bullet">•</span>
               <span>上部のボタンをクリックして変数を挿入できます</span>
             </li>
-            <li className="flex items-start">
-              <span className="mr-2">•</span>
+            <li className="help-item">
+              <span className="help-bullet">•</span>
               <span>変数ブロックの×ボタンまたはBackspace/Deleteキーで削除できます（カーソルが隣接時は色が変わります）</span>
             </li>
-            <li className="flex items-start">
-              <span className="mr-2">•</span>
+            <li className="help-item">
+              <span className="help-bullet">•</span>
               <span>通常のテキストは自由に編集可能です</span>
             </li>
-            <li className="flex items-start">
-              <span className="mr-2">•</span>
+            <li className="help-item">
+              <span className="help-bullet">•</span>
               <span>出力結果は自動的に更新されます</span>
             </li>
           </ul>
