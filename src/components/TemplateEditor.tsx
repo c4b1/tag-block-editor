@@ -1,9 +1,9 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { createEditor, Transforms, Editor, Range, Point, BaseEditor, Descendant } from 'slate';
+import { createEditor, Transforms, Editor, Range, BaseEditor, Descendant } from 'slate';
 import { Slate, Editable, withReact, ReactEditor } from 'slate-react';
 import { withHistory, HistoryEditor } from 'slate-history';
-import { CustomElement, CustomText, VariableElement } from '../types/template';
-import { useTemplate } from '../hooks/useTemplate';
+import { CustomElement, VariableElement, SlateNode } from '../types/template';
+import { useTemplate, isVariableElement, isCustomElement } from '../hooks/useTemplate';
 import VariableBlock from './VariableBlock';
 import VariableButton from './VariableButton';
 import styles from './TemplateEditor.module.css';
@@ -15,13 +15,7 @@ type Variable = {
   label: string
 }
 
-declare module 'slate' {
-  interface CustomTypes {
-    Editor: CustomEditor
-    Element: CustomElement
-    Text: CustomText
-  }
-}
+// Slateの型拡張はtypes/template.tsで定義済み
 
 const AVAILABLE_VARIABLES: Variable[] = [
   { key: 'name', label: '名前' },
@@ -39,7 +33,7 @@ const initialTemplate = `{{ 名前 }} さん、こんにちは。
 弊社では現在、{{ スキル }} のスキルを活かせるポジションを募集しており、ぜひお話しさせていただきたいと思っております。`;
 
 const withVariables = (editor: CustomEditor): CustomEditor => {
-  const { isVoid, isInline, normalizeNode } = editor;
+  const { isVoid, isInline } = editor;
 
   editor.isVoid = (element) => {
     return element.type === 'variable' ? true : isVoid(element);
@@ -99,9 +93,13 @@ const TemplateEditor: React.FC = () => {
         }
       }, 0);
     } else {
-      Transforms.insertNodes(editor, variableNode, {
-        at: [editor.children.length - 1, (editor.children[editor.children.length - 1] as CustomElement).children.length]
-      });
+      const lastChild = editor.children[editor.children.length - 1];
+      if (isCustomElement(lastChild as SlateNode)) {
+        const customElement = lastChild as CustomElement;
+        Transforms.insertNodes(editor, variableNode, {
+          at: [editor.children.length - 1, customElement.children.length]
+        });
+      }
     }
   }, [editor]);
 
@@ -111,13 +109,13 @@ const TemplateEditor: React.FC = () => {
       
       if (selection && Range.isCollapsed(selection)) {
         const [match] = Editor.nodes(editor, {
-          match: n => (n as CustomElement).type === 'variable',
+          match: n => isVariableElement(n as SlateNode),
         });
         
         if (match) {
           event.preventDefault();
           Transforms.removeNodes(editor, {
-            match: n => (n as CustomElement).type === 'variable',
+            match: n => isVariableElement(n as SlateNode),
           });
           return;
         }
@@ -126,7 +124,7 @@ const TemplateEditor: React.FC = () => {
           const before = Editor.before(editor, selection);
           if (before) {
             const beforeNode = Editor.node(editor, before);
-            if (beforeNode && (beforeNode[0] as CustomElement).type === 'variable') {
+            if (beforeNode && isVariableElement(beforeNode[0] as SlateNode)) {
               event.preventDefault();
               Transforms.removeNodes(editor, { at: before });
             }
@@ -135,7 +133,7 @@ const TemplateEditor: React.FC = () => {
           const after = Editor.after(editor, selection);
           if (after) {
             const afterNode = Editor.node(editor, after);
-            if (afterNode && (afterNode[0] as CustomElement).type === 'variable') {
+            if (afterNode && isVariableElement(afterNode[0] as SlateNode)) {
               event.preventDefault();
               Transforms.removeNodes(editor, { at: after });
             }

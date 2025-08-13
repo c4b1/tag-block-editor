@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ReactEditor, useSlateStatic, useSlate } from 'slate-react';
+import { useSlate, useSlateStatic, ReactEditor } from 'slate-react';
 import { Transforms, Editor, Range, Point } from 'slate';
 import styles from './VariableBlock.module.css';
 
@@ -57,7 +57,7 @@ const VariableBlock: React.FC<VariableBlockProps> = ({ attributes, children, ele
   };
 
   const handleClick = (e: React.MouseEvent) => {
-    if (e.target.tagName !== 'BUTTON') {
+    if ((e.target as HTMLElement).tagName !== 'BUTTON') {
       e.preventDefault();
       e.stopPropagation();
       try {

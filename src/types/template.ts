@@ -1,4 +1,6 @@
-import { Descendant } from 'slate';
+import { BaseEditor } from 'slate';
+import { ReactEditor } from 'slate-react';
+import { HistoryEditor } from 'slate-history';
 
 export type VariableElement = {
   type: 'variable'
@@ -18,3 +20,12 @@ export type CustomText = {
 }
 
 export type SlateNode = CustomElement | CustomText
+
+// Slateの型拡張
+declare module 'slate' {
+  interface CustomTypes {
+    Editor: BaseEditor & ReactEditor & HistoryEditor
+    Element: CustomElement
+    Text: CustomText
+  }
+}
