@@ -37,6 +37,7 @@ declare module 'slate' {
 import VariableBlock from './VariableBlock';
 import VariableButton from './VariableButton';
 import { serializeToTemplate, deserializeTemplate } from '../utils/templateSerializer';
+import styles from './TemplateEditor.module.css';
 
 const AVAILABLE_VARIABLES: Variable[] = [
   { key: 'name', label: '名前' },
@@ -113,7 +114,7 @@ const TemplateEditor: React.FC = () => {
       }, 0);
     } else {
       Transforms.insertNodes(editor, variableNode, {
-        at: [editor.children.length - 1, editor.children[editor.children.length - 1].children.length]
+        at: [editor.children.length - 1, (editor.children[editor.children.length - 1] as CustomElement).children.length]
       });
     }
   }, [editor]);
@@ -124,13 +125,13 @@ const TemplateEditor: React.FC = () => {
       
       if (selection && Range.isCollapsed(selection)) {
         const [match] = Editor.nodes(editor, {
-          match: n => n.type === 'variable',
+          match: n => (n as CustomElement).type === 'variable',
         });
         
         if (match) {
           event.preventDefault();
           Transforms.removeNodes(editor, {
-            match: n => n.type === 'variable',
+            match: n => (n as CustomElement).type === 'variable',
           });
           return;
         }
@@ -139,7 +140,7 @@ const TemplateEditor: React.FC = () => {
           const before = Editor.before(editor, selection);
           if (before) {
             const beforeNode = Editor.node(editor, before);
-            if (beforeNode && beforeNode[0].type === 'variable') {
+            if (beforeNode && (beforeNode[0] as CustomElement).type === 'variable') {
               event.preventDefault();
               Transforms.removeNodes(editor, { at: before });
             }
@@ -148,7 +149,7 @@ const TemplateEditor: React.FC = () => {
           const after = Editor.after(editor, selection);
           if (after) {
             const afterNode = Editor.node(editor, after);
-            if (afterNode && afterNode[0].type === 'variable') {
+            if (afterNode && (afterNode[0] as CustomElement).type === 'variable') {
               event.preventDefault();
               Transforms.removeNodes(editor, { at: after });
             }
@@ -163,14 +164,14 @@ const TemplateEditor: React.FC = () => {
   }, [value]);
 
   return (
-    <div className="template-editor">
-      <div className="template-editor-container">
-        <h1 className="template-editor-title">スカウト文テンプレートエディタ</h1>
+    <div className={styles.templateEditor}>
+      <div className={styles.container}>
+        <h1 className={styles.title}>スカウト文テンプレートエディタ</h1>
         
-        <div className="card">
-          <div className="card-content">
-            <h2 className="card-title">変数を挿入</h2>
-            <div className="variables-grid">
+        <div className={styles.card}>
+          <div className={styles.cardContent}>
+            <h2 className={styles.cardTitle}>変数を挿入</h2>
+            <div className={styles.variablesGrid}>
               {AVAILABLE_VARIABLES.map(variable => (
                 <VariableButton
                   key={variable.key}
@@ -182,11 +183,11 @@ const TemplateEditor: React.FC = () => {
           </div>
         </div>
 
-        <div className="card">
-          <div className="card-header">
-            <h2 className="card-title mb-0">テンプレートエディタ</h2>
+        <div className={styles.card}>
+          <div className={styles.cardHeader}>
+            <h2 className={styles.cardTitle} style={{marginBottom: 0}}>テンプレートエディタ</h2>
           </div>
-          <div className="editor-container">
+          <div className={styles.editorContainer}>
             <Slate 
               editor={editor} 
               initialValue={value}
@@ -197,43 +198,21 @@ const TemplateEditor: React.FC = () => {
                 renderLeaf={renderLeaf}
                 onKeyDown={handleKeyDown}
                 placeholder="テンプレートを入力してください..."
-                className="slate-editor"
+                className={styles.slateEditor}
               />
             </Slate>
           </div>
         </div>
 
-        <div className="card">
-          <div className="card-header">
-            <h2 className="card-title mb-0">出力結果</h2>
+        <div className={styles.card}>
+          <div className={styles.cardHeader}>
+            <h2 className={styles.cardTitle} style={{marginBottom: 0}}>出力結果</h2>
           </div>
-          <div className="card-content">
-            <pre className="output-preview">
+          <div className={styles.cardContent}>
+            <pre className={styles.outputPreview}>
               {outputText}
             </pre>
           </div>
-        </div>
-
-        <div className="help-card">
-          <h3 className="help-title">使い方</h3>
-          <ul className="help-list">
-            <li className="help-item">
-              <span className="help-bullet">•</span>
-              <span>上部のボタンをクリックして変数を挿入できます</span>
-            </li>
-            <li className="help-item">
-              <span className="help-bullet">•</span>
-              <span>変数ブロックの×ボタンまたはBackspace/Deleteキーで削除できます（カーソルが隣接時は色が変わります）</span>
-            </li>
-            <li className="help-item">
-              <span className="help-bullet">•</span>
-              <span>通常のテキストは自由に編集可能です</span>
-            </li>
-            <li className="help-item">
-              <span className="help-bullet">•</span>
-              <span>出力結果は自動的に更新されます</span>
-            </li>
-          </ul>
         </div>
       </div>
     </div>

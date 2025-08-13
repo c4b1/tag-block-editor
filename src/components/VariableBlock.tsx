@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ReactEditor, useSlateStatic, useSlate } from 'slate-react';
 import { Transforms, Editor, Range, Point } from 'slate';
+import styles from './VariableBlock.module.css';
 
 type VariableElement = {
   type: 'variable'
@@ -79,18 +80,18 @@ const VariableBlock: React.FC<VariableBlockProps> = ({ attributes, children, ele
       onClick={handleClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className={`variable-block ${
-        isAdjacent ? 'variable-block--adjacent' : 'variable-block--normal'
+      className={`${styles.variableBlock} ${
+        isAdjacent ? styles.adjacent : styles.normal
       }`}
     >
-      <span className="variable-block-text">{element.variable}</span>
+      <span className={styles.text}>{element.variable}</span>
       {(isAdjacent || isHovered) && (
         <button
           onClick={handleDelete}
-          className={`variable-block-delete ${
+          className={`${styles.deleteButton} ${
             isAdjacent
-              ? 'variable-block-delete--adjacent'
-              : 'variable-block-delete--normal'
+              ? styles.deleteButtonAdjacent
+              : styles.deleteButtonNormal
           }`}
           title="削除"
         >

@@ -1,0 +1,19 @@
+.variableButton {
+  padding: 8px 16px;
+  margin: 4px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: #f8f9fa;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.variableButton:hover {
+  background-color: #e9ecef;
+  border-color: #adb5bd;
+}
+
+.variableButton:active {
+  background-color: #dee2e6;
+}
