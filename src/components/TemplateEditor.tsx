@@ -2,25 +2,13 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { createEditor, Transforms, Editor, Range, Point, BaseEditor, Descendant } from 'slate';
 import { Slate, Editable, withReact, ReactEditor } from 'slate-react';
 import { withHistory, HistoryEditor } from 'slate-history';
+import { CustomElement, CustomText, VariableElement } from '../types/template';
+import { useTemplate } from '../hooks/useTemplate';
+import VariableBlock from './VariableBlock';
+import VariableButton from './VariableButton';
+import styles from './TemplateEditor.module.css';
 
 type CustomEditor = BaseEditor & ReactEditor & HistoryEditor
-
-type VariableElement = {
-  type: 'variable'
-  variable: string
-  children: CustomText[]
-}
-
-type ParagraphElement = {
-  type: 'paragraph'
-  children: CustomText[]
-}
-
-type CustomElement = VariableElement | ParagraphElement
-
-type CustomText = {
-  text: string
-}
 
 type Variable = {
   key: string
@@ -34,10 +22,6 @@ declare module 'slate' {
     Text: CustomText
   }
 }
-import VariableBlock from './VariableBlock';
-import VariableButton from './VariableButton';
-import { serializeToTemplate, deserializeTemplate } from '../utils/templateSerializer';
-import styles from './TemplateEditor.module.css';
 
 const AVAILABLE_VARIABLES: Variable[] = [
   { key: 'name', label: '名前' },
@@ -73,9 +57,11 @@ const TemplateEditor: React.FC = () => {
     withVariables(withHistory(withReact(createEditor())))
   );
 
+  const { serializeToTemplate, deserializeTemplate } = useTemplate();
+
   const initialValue: Descendant[] = useMemo(
     () => deserializeTemplate(initialTemplate),
-    []
+    [deserializeTemplate]
   );
 
   const [value, setValue] = useState(initialValue);
