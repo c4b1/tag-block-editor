@@ -1,8 +1,29 @@
-export const serializeToTemplate = (nodes) => {
+import { Descendant } from 'slate';
+
+type VariableElement = {
+  type: 'variable'
+  variable: string
+  children: CustomText[]
+}
+
+type ParagraphElement = {
+  type: 'paragraph'
+  children: (CustomText | VariableElement)[]
+}
+
+type CustomElement = VariableElement | ParagraphElement
+
+type CustomText = {
+  text: string
+}
+
+type SlateNode = CustomElement | CustomText
+
+export const serializeToTemplate = (nodes: Descendant[]): string => {
   return nodes.map(n => serializeNode(n)).join('');
 };
 
-const serializeNode = (node) => {
+const serializeNode = (node: SlateNode): string => {
   if (node.type === 'variable') {
     return `{{ ${node.variable} }}`;
   }
@@ -18,7 +39,7 @@ const serializeNode = (node) => {
   return '';
 };
 
-export const deserializeTemplate = (text) => {
+export const deserializeTemplate = (text: string): Descendant[] => {
   const regex = /\{\{\s*([^}]+)\s*\}\}/g;
   const nodes = [];
   let lastIndex = 0;

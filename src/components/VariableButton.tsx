@@ -1,6 +1,16 @@
 import React from 'react';
 
-const VariableButton = ({ variable, onClick }) => {
+type Variable = {
+  key: string
+  label: string
+}
+
+interface VariableButtonProps {
+  variable: Variable
+  onClick: (variable: Variable) => void
+}
+
+const VariableButton: React.FC<VariableButtonProps> = ({ variable, onClick }) => {
   return (
     <button
       onClick={() => onClick(variable)}

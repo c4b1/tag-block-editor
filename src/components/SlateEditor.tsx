@@ -1,15 +1,66 @@
 import React, { useCallback, useMemo, useState } from 'react'
-import { createEditor, Descendant, Editor, Transforms, Element as SlateElement } from 'slate'
-import { Slate, Editable, withReact, useSlate } from 'slate-react'
-import { withHistory } from 'slate-history'
+import { createEditor, Descendant, Editor, Transforms, Element as SlateElement, BaseEditor } from 'slate'
+import { Slate, Editable, withReact, useSlate, ReactEditor } from 'slate-react'
+import { withHistory, HistoryEditor } from 'slate-history'
+
+type CustomEditor = BaseEditor & ReactEditor & HistoryEditor
+
+type ParagraphElement = {
+  type: 'paragraph'
+  align?: string
+  children: CustomText[]
+}
+
+type HeadingElement = {
+  type: 'heading-one' | 'heading-two'
+  align?: string
+  children: CustomText[]
+}
+
+type BlockQuoteElement = {
+  type: 'block-quote'
+  align?: string
+  children: CustomText[]
+}
+
+type ListElement = {
+  type: 'bulleted-list' | 'numbered-list'
+  align?: string
+  children: ListItemElement[]
+}
+
+type ListItemElement = {
+  type: 'list-item'
+  children: CustomText[]
+}
+
+type CustomElement = ParagraphElement | HeadingElement | BlockQuoteElement | ListElement | ListItemElement
+
+type FormattedText = {
+  text: string
+  bold?: boolean
+  italic?: boolean
+  underline?: boolean
+  code?: boolean
+}
+
+type CustomText = FormattedText
+
+declare module 'slate' {
+  interface CustomTypes {
+    Editor: CustomEditor
+    Element: CustomElement
+    Text: CustomText
+  }
+}
 
 const LIST_TYPES = ['numbered-list', 'bulleted-list']
 const TEXT_ALIGN_TYPES = ['left', 'center', 'right', 'justify']
 
-const SlateEditor = () => {
+const SlateEditor: React.FC = () => {
   const [editor] = useState(() => withHistory(withReact(createEditor())))
 
-  const initialValue = useMemo(
+  const initialValue: Descendant[] = useMemo(
     () => [
       {
         type: 'paragraph',
@@ -39,8 +90,8 @@ const SlateEditor = () => {
     []
   )
 
-  const renderElement = useCallback(props => <Element {...props} />, [])
-  const renderLeaf = useCallback(props => <Leaf {...props} />, [])
+  const renderElement = useCallback((props: any) => <Element {...props} />, [])
+  const renderLeaf = useCallback((props: any) => <Leaf {...props} />, [])
 
   return (
     <div style={{ border: '1px solid #ccc', borderRadius: '4px', padding: '20px' }}>
@@ -77,7 +128,7 @@ const SlateEditor = () => {
   )
 }
 
-const Toolbar = ({ children }) => {
+const Toolbar: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <div
       style={{
@@ -93,7 +144,11 @@ const Toolbar = ({ children }) => {
   )
 }
 
-const Button = ({ active, children, onMouseDown }) => {
+const Button: React.FC<{
+  active: boolean
+  children: React.ReactNode
+  onMouseDown: (event: React.MouseEvent) => void
+}> = ({ active, children, onMouseDown }) => {
   return (
     <button
       onMouseDown={onMouseDown}
@@ -113,7 +168,10 @@ const Button = ({ active, children, onMouseDown }) => {
   )
 }
 
-const MarkButton = ({ format, icon }) => {
+const MarkButton: React.FC<{
+  format: string
+  icon: string
+}> = ({ format, icon }) => {
   const editor = useSlate()
   return (
     <Button
@@ -128,7 +186,10 @@ const MarkButton = ({ format, icon }) => {
   )
 }
 
-const BlockButton = ({ format, icon }) => {
+const BlockButton: React.FC<{
+  format: string
+  icon: string
+}> = ({ format, icon }) => {
   const editor = useSlate()
   return (
     <Button
@@ -147,7 +208,11 @@ const BlockButton = ({ format, icon }) => {
   )
 }
 
-const Element = ({ attributes, children, element }) => {
+const Element: React.FC<{
+  attributes: any
+  children: React.ReactNode
+  element: CustomElement
+}> = ({ attributes, children, element }) => {
   const style = { textAlign: element.align }
   switch (element.type) {
     case 'block-quote':
@@ -195,7 +260,11 @@ const Element = ({ attributes, children, element }) => {
   }
 }
 
-const Leaf = ({ attributes, children, leaf }) => {
+const Leaf: React.FC<{
+  attributes: any
+  children: React.ReactNode
+  leaf: CustomText
+}> = ({ attributes, children, leaf }) => {
   if (leaf.bold) {
     children = <strong>{children}</strong>
   }
@@ -215,12 +284,12 @@ const Leaf = ({ attributes, children, leaf }) => {
   return <span {...attributes}>{children}</span>
 }
 
-const isMarkActive = (editor, format) => {
+const isMarkActive = (editor: CustomEditor, format: string): boolean => {
   const marks = Editor.marks(editor)
   return marks ? marks[format] === true : false
 }
 
-const isBlockActive = (editor, format, blockType = 'type') => {
+const isBlockActive = (editor: CustomEditor, format: string, blockType: string = 'type'): boolean => {
   const { selection } = editor
   if (!selection) return false
 
@@ -237,7 +306,7 @@ const isBlockActive = (editor, format, blockType = 'type') => {
   return !!match
 }
 
-const toggleMark = (editor, format) => {
+const toggleMark = (editor: CustomEditor, format: string): void => {
   const isActive = isMarkActive(editor, format)
 
   if (isActive) {
@@ -247,7 +316,7 @@ const toggleMark = (editor, format) => {
   }
 }
 
-const toggleBlock = (editor, format) => {
+const toggleBlock = (editor: CustomEditor, format: string): void => {
   const isActive = isBlockActive(
     editor,
     format,

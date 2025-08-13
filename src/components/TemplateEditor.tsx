@@ -1,12 +1,44 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { createEditor, Transforms, Editor, Range, Point } from 'slate';
+import { createEditor, Transforms, Editor, Range, Point, BaseEditor, Descendant } from 'slate';
 import { Slate, Editable, withReact, ReactEditor } from 'slate-react';
-import { withHistory } from 'slate-history';
+import { withHistory, HistoryEditor } from 'slate-history';
+
+type CustomEditor = BaseEditor & ReactEditor & HistoryEditor
+
+type VariableElement = {
+  type: 'variable'
+  variable: string
+  children: CustomText[]
+}
+
+type ParagraphElement = {
+  type: 'paragraph'
+  children: CustomText[]
+}
+
+type CustomElement = VariableElement | ParagraphElement
+
+type CustomText = {
+  text: string
+}
+
+type Variable = {
+  key: string
+  label: string
+}
+
+declare module 'slate' {
+  interface CustomTypes {
+    Editor: CustomEditor
+    Element: CustomElement
+    Text: CustomText
+  }
+}
 import VariableBlock from './VariableBlock';
 import VariableButton from './VariableButton';
 import { serializeToTemplate, deserializeTemplate } from '../utils/templateSerializer';
 
-const AVAILABLE_VARIABLES = [
+const AVAILABLE_VARIABLES: Variable[] = [
   { key: 'name', label: '名前' },
   { key: 'company', label: '会社名' },
   { key: 'position', label: '役職' },
@@ -21,7 +53,7 @@ const initialTemplate = `{{ 名前 }} さん、こんにちは。
 
 弊社では現在、{{ スキル }} のスキルを活かせるポジションを募集しており、ぜひお話しさせていただきたいと思っております。`;
 
-const withVariables = (editor) => {
+const withVariables = (editor: CustomEditor): CustomEditor => {
   const { isVoid, isInline, normalizeNode } = editor;
 
   editor.isVoid = (element) => {
@@ -35,19 +67,19 @@ const withVariables = (editor) => {
   return editor;
 };
 
-const TemplateEditor = () => {
+const TemplateEditor: React.FC = () => {
   const [editor] = useState(() => 
     withVariables(withHistory(withReact(createEditor())))
   );
 
-  const initialValue = useMemo(
+  const initialValue: Descendant[] = useMemo(
     () => deserializeTemplate(initialTemplate),
     []
   );
 
   const [value, setValue] = useState(initialValue);
 
-  const renderElement = useCallback((props) => {
+  const renderElement = useCallback((props: any) => {
     switch (props.element.type) {
       case 'variable':
         return <VariableBlock {...props} />;
@@ -56,11 +88,11 @@ const TemplateEditor = () => {
     }
   }, []);
 
-  const renderLeaf = useCallback((props) => {
+  const renderLeaf = useCallback((props: any) => {
     return <Leaf {...props} />;
   }, []);
 
-  const insertVariable = useCallback((variable) => {
+  const insertVariable = useCallback((variable: Variable) => {
     const variableNode = {
       type: 'variable',
       variable: variable.label,
@@ -86,7 +118,7 @@ const TemplateEditor = () => {
     }
   }, [editor]);
 
-  const handleKeyDown = useCallback((event) => {
+  const handleKeyDown = useCallback((event: React.KeyboardEvent) => {
     if (event.key === 'Backspace' || event.key === 'Delete') {
       const { selection } = editor;
       
@@ -156,7 +188,7 @@ const TemplateEditor = () => {
             <Slate 
               editor={editor} 
               initialValue={value}
-              onChange={newValue => setValue(newValue)}
+              onChange={(newValue: Descendant[]) => setValue(newValue)}
             >
               <Editable
                 renderElement={renderElement}
@@ -210,11 +242,11 @@ const TemplateEditor = () => {
   );
 };
 
-const DefaultElement = props => {
+const DefaultElement: React.FC<any> = (props) => {
   return <p {...props.attributes}>{props.children}</p>;
 };
 
-const Leaf = props => {
+const Leaf: React.FC<any> = (props) => {
   return <span {...props.attributes}>{props.children}</span>;
 };
 

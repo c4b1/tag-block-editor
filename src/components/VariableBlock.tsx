@@ -2,7 +2,19 @@ import React, { useEffect, useState } from 'react';
 import { ReactEditor, useSlateStatic, useSlate } from 'slate-react';
 import { Transforms, Editor, Range, Point } from 'slate';
 
-const VariableBlock = ({ attributes, children, element }) => {
+type VariableElement = {
+  type: 'variable'
+  variable: string
+  children: any[]
+}
+
+interface VariableBlockProps {
+  attributes: any
+  children: React.ReactNode
+  element: VariableElement
+}
+
+const VariableBlock: React.FC<VariableBlockProps> = ({ attributes, children, element }) => {
   const editor = useSlateStatic();
   const slateEditor = useSlate();
   const [isAdjacent, setIsAdjacent] = useState(false);
@@ -36,14 +48,14 @@ const VariableBlock = ({ attributes, children, element }) => {
     return () => clearInterval(interval);
   }, [slateEditor, element]);
 
-  const handleDelete = (e) => {
+  const handleDelete = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     const path = ReactEditor.findPath(editor, element);
     Transforms.removeNodes(editor, { at: path });
   };
 
-  const handleClick = (e) => {
+  const handleClick = (e: React.MouseEvent) => {
     if (e.target.tagName !== 'BUTTON') {
       e.preventDefault();
       e.stopPropagation();
